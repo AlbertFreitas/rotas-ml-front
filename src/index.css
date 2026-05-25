@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Sora', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  color: #102042;
+  background: #eef2f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top right, #f6f9ff, #e9eef6 50%, #e4eaf3 100%);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.page-shell {
+  @apply mx-auto w-full max-w-[1420px] px-3 pb-10 sm:px-4 md:px-6 lg:px-8;
+}
+
+.glass-card {
+  @apply rounded-xl border border-brand-border bg-brand-card shadow-soft md:rounded-2xl;
+}
+
+.field {
+  @apply h-11 w-full rounded-xl border border-brand-border bg-white px-3 text-[15px] text-brand-text outline-none transition focus:border-brand-navy sm:h-12 sm:rounded-2xl sm:px-4 sm:text-base;
+}
+
+.field-label {
+  @apply mb-1.5 block text-sm font-semibold text-brand-text sm:mb-2 sm:text-base;
+}
+
+@media (min-width: 1024px) {
+  .compact-ui .page-shell {
+    @apply max-w-[1320px];
+  }
+
+  .compact-ui .metric-card {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .compact-ui .metric-title {
+    font-size: 0.69rem;
+    letter-spacing: 0.03em;
+  }
+
+  .compact-ui .metric-value {
+    font-size: clamp(1.55rem, 2vw, 2.35rem);
+  }
+
+  .compact-ui .metric-subtitle {
+    font-size: 0.72rem;
+  }
+
+  .compact-ui .quick-card {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .compact-ui .quick-title {
+    font-size: 0.92rem;
+  }
+
+  .compact-ui .quick-value {
+    font-size: clamp(1.3rem, 1.5vw, 1.7rem);
+  }
+
+  .compact-ui .quick-subtitle {
+    font-size: 0.74rem;
+  }
+
+  .compact-ui .chart-card {
+    padding: 0.85rem;
+  }
+
+  .compact-ui .chart-title {
+    font-size: 1.2rem;
+  }
+
+  .compact-ui .chart-subtitle {
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+}
