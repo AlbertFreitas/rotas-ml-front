@@ -39,6 +39,7 @@ import {
   type CreateRoutePayload,
 } from '../api/dashboardApi';
 import { useAuth } from '../context/AuthContext';
+import { SystemFooter } from '../components/SystemFooter';
 import type {
   DashboardAnalysisResponse,
   DashboardChartsResponse,
@@ -899,7 +900,7 @@ export const DashboardPage = () => {
           </div>
         </section>
 
-        <p className="pb-2 text-center text-brand-muted">Rota Líquida · Dados de demonstração · Feito para entregadores</p>
+        <SystemFooter className="mb-2" />
       </main>
 
       {loading && (
