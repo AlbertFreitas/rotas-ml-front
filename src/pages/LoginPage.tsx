@@ -130,7 +130,7 @@ export const LoginPage = () => {
         </div>
 
         <footer className="mt-4 text-center text-xs text-brand-muted sm:text-sm">
-          Rota Líquida v1.0.0 • Desenvolvido por Albert Freitas •{' '}
+          Rota Líquida v1.1.0 • Desenvolvido por Albert Freitas •{' '}
           <a
             href="https://www.instagram.com/albert.dsf?igsh=c3h6Y2M0Z2JyMmRr&utm_source=qr"
             target="_blank"

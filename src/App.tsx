@@ -1,8 +1,14 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
-import { DashboardPage } from './pages/DashboardPage';
+import { DashboardHomePage } from './pages/DashboardHomePage';
+import { LegacyRedirectPage } from './pages/LegacyRedirectPage';
 import { LoginPage } from './pages/LoginPage';
+import { NewRoutePage } from './pages/NewRoutePage';
+import { ReportsPage } from './pages/ReportsPage';
+import { RoutesPage } from './pages/RoutesPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 function App() {
   const { user } = useAuth();
@@ -14,10 +20,17 @@ function App() {
         path="/"
         element={
           <ProtectedRoute>
-            <DashboardPage />
+            <AppShell />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route index element={<LegacyRedirectPage />} />
+        <Route path="dashboard" element={<DashboardHomePage />} />
+        <Route path="nova-rota" element={<NewRoutePage />} />
+        <Route path="rotas" element={<RoutesPage />} />
+        <Route path="relatorios" element={<ReportsPage />} />
+        <Route path="configuracoes" element={<SettingsPage />} />
+      </Route>
       <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
     </Routes>
   );

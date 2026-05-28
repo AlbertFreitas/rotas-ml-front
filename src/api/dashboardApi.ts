@@ -12,6 +12,9 @@ import type {
 export interface PeriodParams {
   month?: number;
   year?: number;
+  startDate?: string;
+  endDate?: string;
+  status?: string;
 }
 
 export interface HistoryFilters {
