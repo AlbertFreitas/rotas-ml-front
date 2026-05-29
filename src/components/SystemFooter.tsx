@@ -7,7 +7,7 @@ export const SystemFooter = ({ className = '' }: SystemFooterProps) => {
     <footer
       className={`rounded-xl border border-brand-border bg-white/80 px-4 py-3 text-center text-xs text-brand-muted shadow-soft backdrop-blur sm:rounded-2xl sm:px-5 sm:py-4 sm:text-sm ${className}`}
     >
-      <p className="font-semibold text-brand-text">Rota Líquida • Versão 1.0.0</p>
+      <p className="font-semibold text-brand-text">Rota Líquida • Versão 1.1.0</p>
       <p className="mt-1">Seus dados estão protegidos com autenticação segura e boas práticas de privacidade.</p>
       <p className="mt-1">
         Autor do sistema: <span className="font-semibold text-brand-text">Albert Freitas</span> • Instagram:{' '}
