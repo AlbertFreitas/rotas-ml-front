@@ -19,7 +19,7 @@ export const AppFooter = () => {
               <Truck size={18} />
             </div>
             <div>
-              <p className="text-lg font-bold">Rota Líquida</p>
+              <p className="text-lg font-bold">SobraRota</p>
               <p className="text-xs text-white/70">Gestão financeira de rotas para entregadores.</p>
             </div>
           </div>
@@ -122,7 +122,7 @@ export const AppFooter = () => {
       </div>
 
       <div className="border-t border-white/15 bg-black/10 px-5 py-3 text-center text-xs text-white/75 sm:px-6 sm:text-sm">
-        © 2026 Rota Líquida • Desenvolvido por Albert Freitas • v1.1.0
+        © 2026 SobraRota • Desenvolvido por Albert Freitas • v1.1.1
       </div>
     </footer>
   );

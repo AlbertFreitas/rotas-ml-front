@@ -61,11 +61,25 @@ const formatPerKm = (value: number) => `${formatCurrency(value)}/km`;
 const filenameDate = (date: Date) =>
   `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
 
-const safeCell = (value: string) => {
-  if (value.includes(';') || value.includes('"') || value.includes('\n')) {
-    return `"${value.replace(/"/g, '""')}"`;
+// Evita CSV Injection quando o arquivo é aberto em softwares de planilha.
+const sanitizeCsvCell = (value: string) => {
+  const normalized = String(value ?? '');
+  const trimmed = normalized.trimStart();
+
+  if (trimmed.startsWith('=') || trimmed.startsWith('+') || trimmed.startsWith('-') || trimmed.startsWith('@')) {
+    return `'${normalized}`;
   }
-  return value;
+
+  return normalized;
+};
+
+const safeCell = (value: string) => {
+  const sanitized = sanitizeCsvCell(value);
+
+  if (sanitized.includes(';') || sanitized.includes('"') || sanitized.includes('\n')) {
+    return `"${sanitized.replace(/"/g, '""')}"`;
+  }
+  return sanitized;
 };
 
 const downloadBlob = (blob: Blob, filename: string) => {
@@ -80,8 +94,8 @@ const downloadBlob = (blob: Blob, filename: string) => {
 const buildRouteRows = (routes: RouteRecord[]) =>
   routes.map((route) => ({
     data: formatDate(route.route_date),
-    rota: route.route_name,
-    status: statusLabel(route.status),
+    rota: sanitizeCsvCell(route.route_name),
+    status: sanitizeCsvCell(statusLabel(route.status)),
     bruto: formatCurrency(toNumber(route.gross_amount)),
     considerado: formatCurrency(toNumber(route.considered_amount)),
     km: formatKm(toNumber(route.km)),
@@ -92,7 +106,7 @@ const buildRouteRows = (routes: RouteRecord[]) =>
     liquido: formatCurrency(toNumber(route.net_amount)),
     lucroKm: formatPerKm(toNumber(route.profit_per_km)),
     custoKm: formatPerKm(toNumber(route.cost_per_km)),
-    observacoes: route.notes || '-',
+    observacoes: sanitizeCsvCell(route.notes || '-'),
   }));
 
 const buildSummaryRows = (summary: SummaryCards) => [
@@ -127,7 +141,7 @@ const buildCsvContent = ({ routes, summary, context }: Pick<ReportPayload, 'rout
   const routeRows = buildRouteRows(routes);
   const lines: string[] = [];
 
-  lines.push('Rota Líquida;Relatório financeiro de rotas');
+  lines.push('SobraRota - Relatório financeiro de rotas;');
   lines.push(`Período;${context.periodLabel}`);
   lines.push(`Gerado em;${context.generatedAt.toLocaleDateString('pt-BR')} ${context.generatedAt.toLocaleTimeString('pt-BR')}`);
   lines.push('');
@@ -184,7 +198,7 @@ const buildCsvContent = ({ routes, summary, context }: Pick<ReportPayload, 'rout
 };
 
 const buildFilename = (context: ExportContext, extension: 'csv' | 'pdf' | 'xlsx') =>
-  `rota-liquida-relatorio-${context.periodSlug}-${filenameDate(context.generatedAt)}.${extension}`;
+  `sobrarota-relatorio-${context.periodSlug}-${filenameDate(context.generatedAt)}.${extension}`;
 
 export const exportToCSV = (payload: ReportPayload) => {
   const content = buildCsvContent(payload);
@@ -211,7 +225,7 @@ export const exportToPDF = async (payload: ReportPayload) => {
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
-  doc.text('Rota Líquida', 40, 34);
+  doc.text('SobraRota', 40, 34);
   doc.setFontSize(12);
   doc.setFont('helvetica', 'normal');
   doc.text('Relatório financeiro de rotas', 40, 54);
@@ -291,7 +305,7 @@ export const exportToPDF = async (payload: ReportPayload) => {
     doc.setPage(page);
     doc.setFontSize(9);
     doc.setTextColor(90, 101, 123);
-    doc.text('Rota Líquida • Desenvolvido por Albert Freitas • freitasalbert4@gmail.com', 30, 583);
+    doc.text('SobraRota • Desenvolvido por Albert Freitas • freitasalbert4@gmail.com', 30, 583);
     doc.text(`Página ${page} de ${totalPages}`, pageWidth - 105, 583);
   }
 
@@ -305,7 +319,7 @@ export const exportToExcel = async (payload: ReportPayload) => {
   const workbook = XLSX.utils.book_new();
 
   const summaryRows = [
-    ['Rota Líquida', 'Relatório financeiro de rotas'],
+    ['SobraRota - Relatório financeiro de rotas', ''],
     ['Período', context.periodLabel],
     ['Gerado em', `${context.generatedAt.toLocaleDateString('pt-BR')} ${context.generatedAt.toLocaleTimeString('pt-BR')}`],
     [''],

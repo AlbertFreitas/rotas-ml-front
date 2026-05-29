@@ -5,6 +5,7 @@ import { pageCardClass } from '../components/AppShell';
 import { AppFooter } from '../components/AppFooter';
 import { SectionTitle } from '../components/ui';
 import type { RouteStatus } from '../types/api';
+import { getUserErrorMessage } from '../utils/apiError';
 import { formatCurrency, formatNumber, isoDate } from '../utils/format';
 
 const toNumber = (value: string | number): number => Number(value || 0);
@@ -33,7 +34,7 @@ export const NewRoutePage = () => {
           setRouteConsumption(String(vehicle.consumption_km_l || '10'));
           setRouteFuelPrice(String(vehicle.fuel_price || '5.80'));
         }
-      } catch (_error) {
+      } catch {
         // noop
       }
     };
@@ -80,7 +81,7 @@ export const NewRoutePage = () => {
       setInfo('Rota cadastrada com sucesso.');
       setTimeout(() => navigate('/rotas'), 500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao cadastrar rota.');
+      setError(getUserErrorMessage(err, 'Erro ao cadastrar rota. Tente novamente.'));
     } finally {
       setSaving(false);
     }

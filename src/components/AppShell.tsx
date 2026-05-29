@@ -35,8 +35,8 @@ export const AppShell = () => {
               <Truck size={20} />
             </div>
             <div>
-              <p className="text-lg font-bold leading-tight sm:text-2xl">Rota Líquida</p>
-              <p className="hidden text-xs text-white/80 sm:block">Gestão financeira de rotas</p>
+              <p className="text-lg font-bold leading-tight sm:text-2xl">SobraRota</p>
+              <p className="hidden text-xs text-white/80 sm:block">Veja quanto sobra de verdade em cada rota.</p>
             </div>
           </div>
 

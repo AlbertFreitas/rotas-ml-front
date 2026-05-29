@@ -16,6 +16,7 @@ import {
 } from '../utils/exportReports';
 import { formatCurrency, formatKm, formatNumber } from '../utils/format';
 import { periodLabel } from '../utils/period';
+import { getUserErrorMessage } from '../utils/apiError';
 
 type ExportKind = 'csv' | 'pdf' | 'excel';
 
@@ -91,7 +92,7 @@ export const ReportsPage = () => {
       setRoutes(routesData);
       setMonthlyRows(buildMonthlyComparisonFromRoutes(routesData));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao carregar relatórios.');
+      setError(getUserErrorMessage(err, 'Não foi possível carregar os relatórios.'));
     } finally {
       setLoading(false);
     }
@@ -135,7 +136,7 @@ export const ReportsPage = () => {
         await exportToExcel(payload);
         setFeedback('Relatório Excel gerado com sucesso.');
       }
-    } catch (_err) {
+    } catch {
       setError('Erro ao gerar relatório. Tente novamente.');
     } finally {
       setExporting(null);

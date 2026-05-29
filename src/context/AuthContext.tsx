@@ -23,8 +23,8 @@ interface AuthContextValue {
   logout: () => void;
 }
 
-const TOKEN_KEY = 'rotas_ml_token';
-const DEMO_KEY = 'rotas_ml_demo';
+const TOKEN_KEY = 'sobrarota_token';
+const DEMO_KEY = 'sobrarota_demo';
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -59,7 +59,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setToken(storedToken);
         setUser(me);
         setIsDemo(storedDemo);
-      } catch (_error) {
+      } catch {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(DEMO_KEY);
         setAuthToken(null);
@@ -71,9 +71,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     void bootstrap();
   }, []);
 
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      setToken(null);
+      setIsDemo(false);
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(DEMO_KEY);
+      setAuthToken(null);
+    };
+
+    window.addEventListener('sobrarota:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('sobrarota:session-expired', handleSessionExpired);
+  }, []);
+
   const loginWithGoogle = useCallback(async () => {
     if (!firebaseAuth || !hasFirebaseConfig) {
-      throw new Error('Firebase Web SDK não configurado no frontend (.env).');
+      throw new Error('Login indisponível no momento. Verifique as configurações do aplicativo e tente novamente.');
     }
 
     const provider = new GoogleAuthProvider();

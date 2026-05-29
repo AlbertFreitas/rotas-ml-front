@@ -5,6 +5,7 @@ import { pageCardClass } from '../components/AppShell';
 import { AppFooter } from '../components/AppFooter';
 import { EmptyState, SectionTitle } from '../components/ui';
 import type { RouteRecord } from '../types/api';
+import { getUserErrorMessage } from '../utils/apiError';
 import { formatCurrency, formatNumber, formatShortDate } from '../utils/format';
 
 export const RoutesPage = () => {
@@ -29,7 +30,7 @@ export const RoutesPage = () => {
       });
       setRoutes(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao carregar rotas.');
+      setError(getUserErrorMessage(err, 'Não foi possível carregar as rotas.'));
     } finally {
       setLoading(false);
     }
@@ -52,7 +53,7 @@ export const RoutesPage = () => {
       await deleteRoute(id);
       await loadRoutes();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao excluir rota.');
+      setError(getUserErrorMessage(err, 'Erro ao excluir rota. Tente novamente.'));
     }
   };
 

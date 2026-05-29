@@ -8,6 +8,7 @@ import { AppFooter } from '../components/AppFooter';
 import { PeriodFilter } from '../components/PeriodFilter';
 import { EmptyState, SectionTitle, StatCard } from '../components/ui';
 import type { DashboardAnalysisResponse, DashboardChartsResponse, DashboardSummaryResponse, MonthlyComparisonRow, SummaryCards } from '../types/api';
+import { getUserErrorMessage } from '../utils/apiError';
 import { formatCurrency, formatKm, formatNumber } from '../utils/format';
 import { periodLabel } from '../utils/period';
 
@@ -65,7 +66,7 @@ export const DashboardHomePage = () => {
         setVehicleLabel(`${vehicleData.name} • ${vehicleData.consumption_km_l} km/l • Gasolina R$ ${vehicleData.fuel_price}`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível carregar o dashboard.');
+      setError(getUserErrorMessage(err, 'Não foi possível carregar o dashboard.'));
     } finally {
       setLoading(false);
     }

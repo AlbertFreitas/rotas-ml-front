@@ -3,6 +3,7 @@ import { getVehicle, upsertVehicle } from '../api/dashboardApi';
 import { pageCardClass } from '../components/AppShell';
 import { AppFooter } from '../components/AppFooter';
 import { SectionTitle } from '../components/ui';
+import { getUserErrorMessage } from '../utils/apiError';
 
 export const SettingsPage = () => {
   const [name, setName] = useState('');
@@ -21,7 +22,7 @@ export const SettingsPage = () => {
           setConsumption(String(vehicle.consumption_km_l || '10'));
           setFuelPrice(String(vehicle.fuel_price || '5.80'));
         }
-      } catch (_err) {
+      } catch {
         // noop
       }
     };
@@ -42,7 +43,7 @@ export const SettingsPage = () => {
       });
       setFeedback('Configuração do veículo salva com sucesso.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar configuração.');
+      setError(getUserErrorMessage(err, 'Erro ao salvar configuração. Tente novamente.'));
     } finally {
       setSaving(false);
     }
