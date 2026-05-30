@@ -3,11 +3,14 @@ import { AlertTriangle, CircleDollarSign, Droplets, Gauge, LineChart as LineChar
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Link } from 'react-router-dom';
 import { getDashboardAnalysis, getDashboardCharts, getDashboardSummary, getMonthlyComparison, getVehicle } from '../api/dashboardApi';
+import { FILTER_MESSAGES } from '../constants/feedbackMessages';
 import { pageCardClass } from '../components/AppShell';
 import { AppFooter } from '../components/AppFooter';
 import { PeriodFilter } from '../components/PeriodFilter';
-import { EmptyState, SectionTitle, StatCard } from '../components/ui';
+import { EmptyPanel, EmptyState, SectionTitle, SkeletonCard, StatCard } from '../components/ui';
+import { showApiErrorToast, showInfo } from '../lib/toast';
 import type { DashboardAnalysisResponse, DashboardChartsResponse, DashboardSummaryResponse, MonthlyComparisonRow, SummaryCards } from '../types/api';
+import { getUserErrorMessage } from '../utils/apiError';
 import { formatCurrency, formatKm, formatNumber } from '../utils/format';
 import { periodLabel } from '../utils/period';
 
@@ -65,7 +68,8 @@ export const DashboardHomePage = () => {
         setVehicleLabel(`${vehicleData.name} • ${vehicleData.consumption_km_l} km/l • Gasolina R$ ${vehicleData.fuel_price}`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível carregar o dashboard.');
+      setError(getUserErrorMessage(err, 'Não foi possível carregar o dashboard.'));
+      showApiErrorToast(err, { title: 'Não foi possível carregar o dashboard.' });
     } finally {
       setLoading(false);
     }
@@ -77,6 +81,30 @@ export const DashboardHomePage = () => {
 
   const cards = summary?.cards ?? emptySummary;
   const hasMultipleMonths = monthlyRows.length > 1;
+
+  const showInitialLoading = loading && !summary;
+
+  if (showInitialLoading) {
+    return (
+      <>
+        <section className={`${pageCardClass} mb-4 bg-brand-navy`}>
+          <div className="space-y-3">
+            <div className="h-4 w-32 animate-pulse rounded bg-white/20" />
+            <div className="h-12 w-44 animate-pulse rounded bg-white/25" />
+            <div className="h-4 w-52 animate-pulse rounded bg-white/20" />
+          </div>
+        </section>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <SkeletonCard key={`dashboard-skeleton-${index}`} />
+          ))}
+        </div>
+
+        <AppFooter />
+      </>
+    );
+  }
 
   return (
     <>
@@ -111,7 +139,10 @@ export const DashboardHomePage = () => {
           setYear(value);
           setAllPeriods(false);
         }}
-        onAllPeriods={() => setAllPeriods(true)}
+        onAllPeriods={() => {
+          setAllPeriods(true);
+          showInfo(FILTER_MESSAGES.allPeriods);
+        }}
         label={periodLabel(month, year)}
       />
 
@@ -125,6 +156,23 @@ export const DashboardHomePage = () => {
         <StatCard title="Rotas concluídas" value={String(cards.completedRoutes)} icon={<Route size={16} />} />
         <StatCard title="Rotas canceladas" value={String(cards.canceledRoutes)} icon={<AlertTriangle size={16} />} />
       </div>
+
+      {!loading && cards.totalRoutes === 0 && (
+        <section className="mt-4">
+          <EmptyPanel
+            title="Você ainda não cadastrou nenhuma rota."
+            description="Cadastre sua primeira rota para visualizar lucro líquido, combustível e km rodados."
+            action={
+              <Link
+                to="/nova-rota"
+                className="inline-flex min-h-12 items-center rounded-xl bg-brand-navy px-4 text-sm font-semibold text-white"
+              >
+                Cadastrar primeira rota
+              </Link>
+            }
+          />
+        </section>
+      )}
 
       <section className={`${pageCardClass} mt-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -279,7 +327,7 @@ export const DashboardHomePage = () => {
         </div>
       </section>
 
-      {loading && <div className="mt-4 text-sm text-brand-muted">Atualizando painel...</div>}
+      {loading && <div className="mt-4 text-sm text-brand-muted">Carregando dados...</div>}
       {error && <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
       <AppFooter />

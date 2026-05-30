@@ -4,13 +4,16 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { getMe, loginDemo, loginWithFirebaseToken } from '../api/authApi';
+import { AUTH_MESSAGES } from '../constants/feedbackMessages';
 import { firebaseAuth, hasFirebaseConfig } from '../lib/firebase';
 import { setAuthToken } from '../lib/http';
+import { showInfo, showWarning } from '../lib/toast';
 import type { AuthUser } from '../types/api';
 
 interface AuthContextValue {
@@ -20,11 +23,11 @@ interface AuthContextValue {
   isDemo: boolean;
   loginWithGoogle: () => Promise<void>;
   loginInDemoMode: () => Promise<void>;
-  logout: () => void;
+  logout: (options?: { silent?: boolean }) => void;
 }
 
-const TOKEN_KEY = 'rotas_ml_token';
-const DEMO_KEY = 'rotas_ml_demo';
+const TOKEN_KEY = 'sobrarota_token';
+const DEMO_KEY = 'sobrarota_demo';
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -33,8 +36,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDemo, setIsDemo] = useState(false);
+  const sessionExpiredToastShown = useRef(false);
 
   const applySession = useCallback((nextToken: string, nextUser: AuthUser, demoMode = false) => {
+    sessionExpiredToastShown.current = false;
     setToken(nextToken);
     setUser(nextUser);
     setIsDemo(demoMode);
@@ -59,7 +64,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setToken(storedToken);
         setUser(me);
         setIsDemo(storedDemo);
-      } catch (_error) {
+      } catch {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(DEMO_KEY);
         setAuthToken(null);
@@ -71,9 +76,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     void bootstrap();
   }, []);
 
+  const clearSession = useCallback(() => {
+    setUser(null);
+    setToken(null);
+    setIsDemo(false);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(DEMO_KEY);
+    setAuthToken(null);
+  }, []);
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      if (!token) {
+        clearSession();
+        return;
+      }
+
+      if (!sessionExpiredToastShown.current) {
+        showWarning(AUTH_MESSAGES.sessionExpired);
+        sessionExpiredToastShown.current = true;
+      }
+
+      clearSession();
+    };
+
+    window.addEventListener('sobrarota:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('sobrarota:session-expired', handleSessionExpired);
+  }, [clearSession, token]);
+
   const loginWithGoogle = useCallback(async () => {
     if (!firebaseAuth || !hasFirebaseConfig) {
-      throw new Error('Firebase Web SDK não configurado no frontend (.env).');
+      throw new Error('Login indisponível no momento. Verifique as configurações do aplicativo e tente novamente.');
     }
 
     const provider = new GoogleAuthProvider();
@@ -88,14 +121,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     applySession(session.token, session.user, true);
   }, [applySession]);
 
-  const logout = useCallback(() => {
-    setUser(null);
-    setToken(null);
-    setIsDemo(false);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(DEMO_KEY);
-    setAuthToken(null);
-  }, []);
+  const logout = useCallback(
+    (options?: { silent?: boolean }) => {
+      clearSession();
+      if (!options?.silent) {
+        showInfo(AUTH_MESSAGES.logoutSuccess);
+      }
+    },
+    [clearSession]
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({

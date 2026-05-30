@@ -1,6 +1,7 @@
-import { BarChart3, House, LogOut, PlusCircle, Route, Truck } from 'lucide-react';
+import { BarChart3, House, LogOut, PlusCircle, Route } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { BrandMark } from './BrandLogo';
 
 const desktopNav = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -23,7 +24,7 @@ const navItemClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export const AppShell = () => {
-  const { user, logout } = useAuth();
+  const { user, isDemo, logout } = useAuth();
   const location = useLocation();
 
   return (
@@ -31,20 +32,23 @@ export const AppShell = () => {
       <header className="sticky top-0 z-30 border-b border-brand-border bg-brand-navy text-white shadow-soft">
         <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between px-5 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-yellow text-brand-navy sm:h-11 sm:w-11">
-              <Truck size={20} />
-            </div>
+            <BrandMark className="h-10 w-10 sm:h-11 sm:w-11" />
             <div>
-              <p className="text-lg font-bold leading-tight sm:text-2xl">Rota Líquida</p>
-              <p className="hidden text-xs text-white/80 sm:block">Gestão financeira de rotas</p>
+              <p className="text-lg font-bold leading-tight sm:text-2xl">SobraRota</p>
+              <p className="hidden text-xs text-white/80 sm:block">Veja quanto sobra de verdade em cada rota.</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {isDemo && (
+              <span className="hidden rounded-full border border-brand-yellow/60 bg-brand-yellow/15 px-2.5 py-1 text-xs font-bold text-brand-yellow md:inline">
+                Demonstração
+              </span>
+            )}
             <span className="hidden text-sm text-white/85 md:block">{user?.name}</span>
             <button
               type="button"
-              onClick={logout}
+              onClick={() => logout()}
               aria-label="Sair da conta"
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/25 px-3 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >

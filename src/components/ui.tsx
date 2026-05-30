@@ -41,3 +41,31 @@ export const SectionTitle = ({ title, subtitle }: { title: string; subtitle?: st
 export const EmptyState = ({ text }: { text: string }) => (
   <div className="rounded-2xl border border-dashed border-brand-border bg-white/70 p-4 text-sm text-brand-muted">{text}</div>
 );
+
+export const EmptyPanel = ({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) => (
+  <div className="rounded-2xl border border-dashed border-brand-border bg-white/75 p-5">
+    <p className="text-base font-semibold text-brand-text">{title}</p>
+    <p className="mt-1.5 text-sm text-brand-muted">{description}</p>
+    {action && <div className="mt-4">{action}</div>}
+  </div>
+);
+
+export const SkeletonBlock = ({ className }: { className?: string }) => (
+  <div className={`animate-pulse rounded-xl bg-brand-border/70 ${className ?? 'h-4 w-full'}`} />
+);
+
+export const SkeletonCard = ({ lines = 3 }: { lines?: number }) => (
+  <article className="rounded-2xl border border-brand-border bg-white p-4 shadow-soft sm:rounded-3xl">
+    <SkeletonBlock className="h-3 w-24" />
+    <SkeletonBlock className="mt-3 h-9 w-36" />
+    {lines > 2 && <SkeletonBlock className="mt-3 h-3 w-28" />}
+  </article>
+);

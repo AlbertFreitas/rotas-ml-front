@@ -49,6 +49,7 @@ import type {
   RouteStatus,
   SummaryCards,
 } from '../types/api';
+import { getUserErrorMessage } from '../utils/apiError';
 import { formatCurrency, formatKm, formatNumber, formatShortDate, isoDate, ptMonthLabel } from '../utils/format';
 
 const monthOptions = [
@@ -167,7 +168,7 @@ export const DashboardPage = () => {
     try {
       await Promise.all([refreshCore(), refreshRoutes()]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao carregar dados do dashboard.');
+      setError(getUserErrorMessage(err, 'Não foi possível carregar os dados do dashboard.'));
     } finally {
       setLoading(false);
     }
@@ -212,7 +213,7 @@ export const DashboardPage = () => {
       setRouteFuelPrice(vehicleFuelPrice);
       await refreshCore();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao salvar veículo.');
+      setError(getUserErrorMessage(err, 'Erro ao salvar veículo. Tente novamente.'));
     }
   };
 
@@ -254,7 +255,7 @@ export const DashboardPage = () => {
         await Promise.all([refreshCore(), refreshRoutes()]);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao criar rota.');
+      setError(getUserErrorMessage(err, 'Erro ao cadastrar rota. Tente novamente.'));
     }
   };
 
@@ -263,7 +264,7 @@ export const DashboardPage = () => {
       await deleteRoute(id);
       await Promise.all([refreshCore(), refreshRoutes()]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao excluir rota.');
+      setError(getUserErrorMessage(err, 'Erro ao excluir rota. Tente novamente.'));
     }
   };
 
@@ -285,7 +286,7 @@ export const DashboardPage = () => {
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(18);
-      doc.text('Rota Líquida - Relatório de Rotas', 40, 42);
+      doc.text('SobraRota - Relatório de Rotas', 40, 42);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
@@ -341,8 +342,12 @@ export const DashboardPage = () => {
         margin: { left: 30, right: 30 },
       });
 
-      doc.save(`relatorio-rotas-${year}-${String(month).padStart(2, '0')}.pdf`);
-    } catch (_error) {
+      const monthSlug = ptMonthLabel(month)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      doc.save(`sobrarota-relatorio-${monthSlug}-${year}.pdf`);
+    } catch {
       setError('Falha ao gerar PDF do relatório.');
     }
   };
@@ -362,7 +367,7 @@ export const DashboardPage = () => {
               <Truck size={20} />
             </div>
             <div>
-              <h1 className="text-2xl font-bold leading-tight sm:text-4xl">Rota Líquida</h1>
+              <h1 className="text-2xl font-bold leading-tight sm:text-4xl">SobraRota</h1>
               <p className="text-sm text-white/80 sm:text-lg">Gestão financeira para entregadores</p>
             </div>
           </div>
@@ -375,7 +380,7 @@ export const DashboardPage = () => {
             <span className="hidden text-sm text-white/80 md:block">{user?.name}</span>
             <button
               type="button"
-              onClick={logout}
+              onClick={() => logout()}
               className="rounded-lg border border-white/30 px-2.5 py-2 text-white transition hover:bg-white/10 sm:rounded-xl sm:px-3"
             >
               <LogOut size={16} />
