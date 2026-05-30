@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { BarChart3, Gauge, LineChart, Truck } from 'lucide-react';
+import { BarChart3, Gauge, LineChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { BrandMark, BrandWordmark } from '../components/BrandLogo';
+import { AUTH_MESSAGES } from '../constants/feedbackMessages';
 import { useAuth } from '../context/AuthContext';
+import { dismissToast, showApiErrorToast, showLoading, showSuccess } from '../lib/toast';
 import { getUserErrorMessage } from '../utils/apiError';
 
 export const LoginPage = () => {
@@ -15,12 +18,17 @@ export const LoginPage = () => {
   const handleGoogle = async () => {
     setError('');
     setLoadingGoogle(true);
+    const loadingToastId = showLoading(AUTH_MESSAGES.googleLoading);
 
     try {
       await loginWithGoogle();
+      dismissToast(loadingToastId);
+      showSuccess(AUTH_MESSAGES.googleSuccess);
       navigate('/', { replace: true });
     } catch (err) {
-      setError(getUserErrorMessage(err, 'Não foi possível entrar com Google.'));
+      dismissToast(loadingToastId);
+      setError(getUserErrorMessage(err, AUTH_MESSAGES.googleError.title));
+      showApiErrorToast(err, AUTH_MESSAGES.googleError);
     } finally {
       setLoadingGoogle(false);
     }
@@ -29,12 +37,20 @@ export const LoginPage = () => {
   const handleDemo = async () => {
     setError('');
     setLoadingDemo(true);
+    const loadingToastId = showLoading(AUTH_MESSAGES.demoLoading);
 
     try {
       await loginInDemoMode();
+      dismissToast(loadingToastId);
+      showSuccess(AUTH_MESSAGES.demoSuccess);
       navigate('/', { replace: true });
     } catch (err) {
+      dismissToast(loadingToastId);
       setError(getUserErrorMessage(err, 'Não foi possível entrar no modo demonstração.'));
+      showApiErrorToast(err, {
+        title: 'Não foi possível entrar no modo demonstração.',
+        description: 'Tente novamente em alguns instantes.',
+      });
     } finally {
       setLoadingDemo(false);
     }
@@ -45,10 +61,9 @@ export const LoginPage = () => {
       <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-5 py-6 sm:px-6 lg:px-8">
         <section className="mb-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-yellow text-brand-navy shadow-soft sm:h-12 sm:w-12">
-              <Truck size={21} />
-            </div>
-            <div>
+            <BrandMark className="h-11 w-11 shadow-soft sm:h-12 sm:w-12 lg:hidden" />
+            <BrandWordmark className="hidden h-12 lg:block" />
+            <div className="lg:hidden">
               <p className="text-2xl font-bold leading-tight text-brand-navy sm:text-3xl">SobraRota</p>
               <p className="text-xs text-brand-muted sm:text-sm">Gestão financeira para entregadores</p>
             </div>
@@ -97,7 +112,7 @@ export const LoginPage = () => {
                 className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/60 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <GoogleIcon />
-                {loadingGoogle ? 'Conectando...' : 'Continuar com Google'}
+                {loadingGoogle ? 'Entrando...' : 'Continuar com Google'}
               </button>
 
               <div className="flex items-center gap-3 py-0.5">
@@ -113,7 +128,7 @@ export const LoginPage = () => {
                 aria-label="Entrar em modo demonstração"
                 className="h-12 w-full rounded-xl border border-brand-border bg-brand-card px-4 text-[15px] font-semibold text-brand-text transition hover:bg-brand-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/60 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loadingDemo ? 'Carregando demonstração...' : 'Entrar em modo demonstração'}
+                {loadingDemo ? 'Preparando demonstração...' : 'Entrar em modo demonstração'}
               </button>
             </div>
 

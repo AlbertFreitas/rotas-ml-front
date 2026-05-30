@@ -380,7 +380,7 @@ export const DashboardPage = () => {
             <span className="hidden text-sm text-white/80 md:block">{user?.name}</span>
             <button
               type="button"
-              onClick={logout}
+              onClick={() => logout()}
               className="rounded-lg border border-white/30 px-2.5 py-2 text-white transition hover:bg-white/10 sm:rounded-xl sm:px-3"
             >
               <LogOut size={16} />

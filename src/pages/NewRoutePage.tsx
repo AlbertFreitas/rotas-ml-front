@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createRoute, getVehicle, type CreateRoutePayload } from '../api/dashboardApi';
+import { ROUTE_MESSAGES } from '../constants/feedbackMessages';
 import { pageCardClass } from '../components/AppShell';
 import { AppFooter } from '../components/AppFooter';
 import { SectionTitle } from '../components/ui';
 import type { RouteStatus } from '../types/api';
-import { getUserErrorMessage } from '../utils/apiError';
+import { dismissToast, showApiErrorToast, showInfo, showLoading, showSuccess, showWarning } from '../lib/toast';
 import { formatCurrency, formatNumber, isoDate } from '../utils/format';
 
-const toNumber = (value: string | number): number => Number(value || 0);
+const toNumber = (value: string | number): number =>
+  Number(String(value ?? '').replace(',', '.')) || 0;
+
+type FieldErrors = Partial<
+  Record<'routeName' | 'routeDate' | 'routeGross' | 'routeKm' | 'routeConsumption' | 'routeFuelPrice', string>
+>;
 
 export const NewRoutePage = () => {
   const navigate = useNavigate();
@@ -23,8 +30,7 @@ export const NewRoutePage = () => {
   const [routeNotes, setRouteNotes] = useState('');
 
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
     const loadDefaults = async () => {
@@ -35,7 +41,7 @@ export const NewRoutePage = () => {
           setRouteFuelPrice(String(vehicle.fuel_price || '5.80'));
         }
       } catch {
-        // noop
+        // Falha silenciosa para não bloquear o fluxo principal.
       }
     };
 
@@ -58,30 +64,96 @@ export const NewRoutePage = () => {
     return { gross, km, considered, liters, fuel, net, profitKm, costKm };
   }, [routeGross, routeKm, routeConsumption, routeFuelPrice, routeStatus]);
 
-  const hasEnoughData = preview.gross > 0 && preview.km > 0 && toNumber(routeConsumption) > 0 && toNumber(routeFuelPrice) > 0;
+  const hasEnoughData =
+    preview.gross > 0 &&
+    preview.km > 0 &&
+    toNumber(routeConsumption) > 0 &&
+    toNumber(routeFuelPrice) > 0;
+
+  const validate = () => {
+    const nextErrors: FieldErrors = {};
+
+    if (!routeName.trim()) nextErrors.routeName = 'Informe o nome/identificação da rota.';
+    if (!routeDate.trim()) nextErrors.routeDate = 'Informe a data da rota.';
+    if (nextErrors.routeName || nextErrors.routeDate) {
+      setFieldErrors(nextErrors);
+      showWarning({
+        title: 'Preencha os campos obrigatórios.',
+        description: 'Informe a data e a identificação da rota.',
+      });
+      return false;
+    }
+
+    if (!routeGross.trim() || !routeKm.trim() || !routeConsumption.trim() || !routeFuelPrice.trim()) {
+      nextErrors.routeGross = nextErrors.routeGross ?? 'Campo obrigatório.';
+      nextErrors.routeKm = nextErrors.routeKm ?? 'Campo obrigatório.';
+      nextErrors.routeConsumption = nextErrors.routeConsumption ?? 'Campo obrigatório.';
+      nextErrors.routeFuelPrice = nextErrors.routeFuelPrice ?? 'Campo obrigatório.';
+      setFieldErrors(nextErrors);
+      showWarning(ROUTE_MESSAGES.fieldRequired);
+      return false;
+    }
+
+    if (toNumber(routeGross) <= 0) {
+      nextErrors.routeGross = 'O valor precisa ser maior que zero.';
+      setFieldErrors(nextErrors);
+      showWarning(ROUTE_MESSAGES.grossInvalid);
+      return false;
+    }
+
+    if (toNumber(routeKm) <= 0) {
+      nextErrors.routeKm = 'A quilometragem precisa ser maior que zero.';
+      setFieldErrors(nextErrors);
+      showWarning(ROUTE_MESSAGES.kmInvalid);
+      return false;
+    }
+
+    if (toNumber(routeConsumption) <= 0) {
+      nextErrors.routeConsumption = 'O consumo precisa ser maior que zero.';
+      setFieldErrors(nextErrors);
+      showWarning(ROUTE_MESSAGES.consumptionInvalid);
+      return false;
+    }
+
+    if (toNumber(routeFuelPrice) <= 0) {
+      nextErrors.routeFuelPrice = 'O valor do litro precisa ser maior que zero.';
+      setFieldErrors(nextErrors);
+      showWarning(ROUTE_MESSAGES.fuelInvalid);
+      return false;
+    }
+
+    setFieldErrors(nextErrors);
+    return true;
+  };
 
   const onCreateRoute = async () => {
+    if (!validate()) return;
+
     setSaving(true);
-    setError('');
-    setInfo('');
+    const loadingToastId = showLoading(ROUTE_MESSAGES.createLoading);
 
     const payload: CreateRoutePayload = {
-      routeName,
+      routeName: routeName.trim(),
       routeDate,
       status: routeStatus,
       grossAmount: toNumber(routeGross),
       km: toNumber(routeKm),
       consumptionKmL: toNumber(routeConsumption),
       fuelPrice: toNumber(routeFuelPrice),
-      notes: routeNotes || undefined,
+      notes: routeNotes.trim() || undefined,
     };
 
     try {
       await createRoute(payload);
-      setInfo('Rota cadastrada com sucesso.');
+      dismissToast(loadingToastId);
+      showSuccess(ROUTE_MESSAGES.createSuccess);
+      if (routeStatus === 'CANCELADA') {
+        showInfo(ROUTE_MESSAGES.canceledSaved);
+      }
       setTimeout(() => navigate('/rotas'), 500);
     } catch (err) {
-      setError(getUserErrorMessage(err, 'Erro ao cadastrar rota. Tente novamente.'));
+      dismissToast(loadingToastId);
+      showApiErrorToast(err, ROUTE_MESSAGES.createError);
     } finally {
       setSaving(false);
     }
@@ -99,11 +171,23 @@ export const NewRoutePage = () => {
             <div>
               <p className="mb-2 text-sm font-semibold text-brand-text">Dados da rota</p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Data">
-                  <input className="field" type="date" value={routeDate} onChange={(e) => setRouteDate(e.target.value)} />
+                <Field label="Data" error={fieldErrors.routeDate}>
+                  <input
+                    className={`field ${fieldErrors.routeDate ? 'border-red-300 focus:border-red-400' : ''}`}
+                    type="date"
+                    value={routeDate}
+                    onChange={(e) => setRouteDate(e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.routeDate)}
+                  />
                 </Field>
-                <Field label="Nome / identificação">
-                  <input className="field" value={routeName} onChange={(e) => setRouteName(e.target.value)} placeholder="Ex: Zona Sul" />
+                <Field label="Nome / identificação" error={fieldErrors.routeName}>
+                  <input
+                    className={`field ${fieldErrors.routeName ? 'border-red-300 focus:border-red-400' : ''}`}
+                    value={routeName}
+                    onChange={(e) => setRouteName(e.target.value)}
+                    placeholder="Ex: Zona Sul"
+                    aria-invalid={Boolean(fieldErrors.routeName)}
+                  />
                 </Field>
                 <Field label="Status">
                   <select className="field" value={routeStatus} onChange={(e) => setRouteStatus(e.target.value as RouteStatus)}>
@@ -111,8 +195,13 @@ export const NewRoutePage = () => {
                     <option value="CANCELADA">Cancelada</option>
                   </select>
                 </Field>
-                <Field label="Valor bruto (R$)">
-                  <input className="field" value={routeGross} onChange={(e) => setRouteGross(e.target.value)} />
+                <Field label="Valor bruto (R$)" error={fieldErrors.routeGross}>
+                  <input
+                    className={`field ${fieldErrors.routeGross ? 'border-red-300 focus:border-red-400' : ''}`}
+                    value={routeGross}
+                    onChange={(e) => setRouteGross(e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.routeGross)}
+                  />
                 </Field>
               </div>
             </div>
@@ -120,14 +209,29 @@ export const NewRoutePage = () => {
             <div>
               <p className="mb-2 text-sm font-semibold text-brand-text">Rodagem e combustível</p>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Field label="Km rodados">
-                  <input className="field" value={routeKm} onChange={(e) => setRouteKm(e.target.value)} />
+                <Field label="Km rodados" error={fieldErrors.routeKm}>
+                  <input
+                    className={`field ${fieldErrors.routeKm ? 'border-red-300 focus:border-red-400' : ''}`}
+                    value={routeKm}
+                    onChange={(e) => setRouteKm(e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.routeKm)}
+                  />
                 </Field>
-                <Field label="Consumo km/l">
-                  <input className="field" value={routeConsumption} onChange={(e) => setRouteConsumption(e.target.value)} />
+                <Field label="Consumo km/l" error={fieldErrors.routeConsumption}>
+                  <input
+                    className={`field ${fieldErrors.routeConsumption ? 'border-red-300 focus:border-red-400' : ''}`}
+                    value={routeConsumption}
+                    onChange={(e) => setRouteConsumption(e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.routeConsumption)}
+                  />
                 </Field>
-                <Field label="Valor da gasolina (R$)">
-                  <input className="field" value={routeFuelPrice} onChange={(e) => setRouteFuelPrice(e.target.value)} />
+                <Field label="Valor da gasolina (R$)" error={fieldErrors.routeFuelPrice}>
+                  <input
+                    className={`field ${fieldErrors.routeFuelPrice ? 'border-red-300 focus:border-red-400' : ''}`}
+                    value={routeFuelPrice}
+                    onChange={(e) => setRouteFuelPrice(e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.routeFuelPrice)}
+                  />
                 </Field>
               </div>
             </div>
@@ -148,9 +252,10 @@ export const NewRoutePage = () => {
                 type="button"
                 onClick={onCreateRoute}
                 disabled={saving}
-                className="h-12 rounded-xl bg-brand-navy px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+                className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-navy px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {saving ? 'Salvando...' : 'Salvar rota'}
+                {saving && <Loader2 size={15} className="animate-spin" />}
+                {saving ? 'Salvando rota...' : 'Salvar rota'}
               </button>
               <button
                 type="button"
@@ -159,6 +264,7 @@ export const NewRoutePage = () => {
                   setRouteGross('');
                   setRouteKm('');
                   setRouteNotes('');
+                  setFieldErrors({});
                 }}
                 className="h-12 rounded-xl border border-brand-border bg-white px-5 text-sm font-semibold text-brand-text"
               >
@@ -202,9 +308,6 @@ export const NewRoutePage = () => {
               </div>
             </>
           )}
-
-          {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
-          {info && <p className="mt-3 text-sm text-green-700">{info}</p>}
         </aside>
       </section>
 
@@ -213,10 +316,11 @@ export const NewRoutePage = () => {
   );
 };
 
-const Field = ({ label, children }: { label: string; children: ReactNode }) => (
+const Field = ({ label, children, error }: { label: string; children: ReactNode; error?: string }) => (
   <label className="block">
     <span className="mb-1.5 block text-sm font-semibold text-brand-text">{label}</span>
     {children}
+    {error && <span className="mt-1.5 block text-xs font-medium text-red-700">{error}</span>}
   </label>
 );
 

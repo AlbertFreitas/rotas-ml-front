@@ -1,5 +1,6 @@
-import { ExternalLink, Mail, MapPin, Truck } from 'lucide-react';
+import { ExternalLink, Mail, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BrandMark } from './BrandLogo';
 
 const navLinks = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -15,9 +16,7 @@ export const AppFooter = () => {
       <div className="grid gap-6 px-5 py-6 sm:px-6 lg:grid-cols-4 lg:gap-8 lg:px-8">
         <section>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-yellow text-brand-navy">
-              <Truck size={18} />
-            </div>
+            <BrandMark className="h-10 w-10" />
             <div>
               <p className="text-lg font-bold">SobraRota</p>
               <p className="text-xs text-white/70">Gestão financeira de rotas para entregadores.</p>
