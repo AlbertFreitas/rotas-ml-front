@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Loader2, Pencil, Search, Trash2 } from 'lucide-react';
+import { Eye, FileText, Loader2, Pencil, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { deleteRoute, getRoutes, type HistoryFilters } from '../api/dashboardApi';
 import { FILTER_MESSAGES, ROUTE_MESSAGES } from '../constants/feedbackMessages';
 import { pageCardClass } from '../components/AppShell';
 import { AppFooter } from '../components/AppFooter';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { RouteDetailsModal } from '../components/routes/RouteDetailsModal';
 import { EmptyPanel, SectionTitle, SkeletonBlock } from '../components/ui';
 import { showApiErrorToast, showInfo, showLoading, showSuccess, showWarning, dismissToast } from '../lib/toast';
 import type { RouteRecord } from '../types/api';
 import { getUserErrorMessage } from '../utils/apiError';
-import { formatCurrency, formatNumber, formatShortDate } from '../utils/format';
+import { formatCurrency, formatCurrencyPerKm, formatNumber, formatShortDate } from '../utils/format';
 
 type RouteFilters = {
   search: string;
@@ -40,6 +41,7 @@ export const RoutesPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmRoute, setConfirmRoute] = useState<ConfirmRoute>(null);
+  const [selectedRoute, setSelectedRoute] = useState<RouteRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const fetchRoutes = useCallback(async (nextFilters: RouteFilters, options?: { silent?: boolean }) => {
@@ -104,6 +106,15 @@ export const RoutesPage = () => {
 
   const confirmDeleteRoute = (id: string, name: string) => {
     setConfirmRoute({ id, name });
+  };
+
+  const openRouteDetails = (route: RouteRecord) => {
+    if (!route) {
+      showWarning(ROUTE_MESSAGES.detailsError);
+      return;
+    }
+
+    setSelectedRoute(route);
   };
 
   const onDeleteRoute = async () => {
@@ -302,23 +313,45 @@ export const RoutesPage = () => {
                   {filteredRoutes.map((route) => (
                     <tr key={route.id} className="border-b border-brand-border/70 text-sm text-brand-text">
                       <td className="py-3">{formatShortDate(route.route_date)}</td>
-                      <td className="font-semibold">{route.route_name}</td>
+                      <td>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold">{route.route_name}</span>
+                          {route.notes?.trim() ? (
+                            <span
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-page text-brand-navy"
+                              title="Esta rota possui observações"
+                              aria-label="Esta rota possui observações"
+                            >
+                              <FileText size={14} />
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
                       <td>{route.status === 'CONCLUIDA' ? 'Concluída' : 'Cancelada'}</td>
                       <td>{formatCurrency(Number(route.gross_amount))}</td>
                       <td>{formatCurrency(Number(route.considered_amount))}</td>
                       <td>{formatNumber(Number(route.km), 0)}</td>
                       <td>{formatCurrency(Number(route.fuel_cost))}</td>
                       <td>{formatCurrency(Number(route.net_amount))}</td>
-                      <td>{formatCurrency(Number(route.profit_per_km))}</td>
+                      <td>{formatCurrencyPerKm(Number(route.profit_per_km))}</td>
                       <td>
                         <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            aria-label="Ver detalhes da rota"
+                            title="Ver detalhes"
+                            onClick={() => openRouteDetails(route)}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-navy/20 text-brand-navy transition hover:bg-brand-page"
+                          >
+                            <Eye size={15} />
+                          </button>
                           <button
                             type="button"
                             aria-label="Editar rota"
                             onClick={() =>
                               showInfo({
                                 title: 'Edição de rota disponível em breve.',
-                                description: 'Essa melhoria já está no roadmap da versão 1.1.1.',
+                                description: 'Essa melhoria está planejada para as próximas entregas do produto.',
                               })
                             }
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-border text-brand-muted"
@@ -346,7 +379,15 @@ export const RoutesPage = () => {
                 <article key={route.id} className="rounded-2xl border border-brand-border bg-white p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-brand-text">{route.route_name}</h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-brand-text">{route.route_name}</h3>
+                        {route.notes?.trim() ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-page px-2 py-1 text-[11px] font-semibold text-brand-navy">
+                            <FileText size={12} />
+                            Com observação
+                          </span>
+                        ) : null}
+                      </div>
                       <p className="text-xs text-brand-muted">{formatShortDate(route.route_date)}</p>
                     </div>
                     <span
@@ -369,18 +410,26 @@ export const RoutesPage = () => {
                       Líquido: <strong>{formatCurrency(Number(route.net_amount))}</strong>
                     </p>
                     <p>
-                      Lucro/km: <strong>{formatCurrency(Number(route.profit_per_km))}</strong>
+                      Lucro/km: <strong>{formatCurrencyPerKm(Number(route.profit_per_km))}</strong>
                     </p>
                   </div>
 
                   <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
+                      aria-label="Ver detalhes da rota"
+                      onClick={() => openRouteDetails(route)}
+                      className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-brand-navy/20 px-3 text-xs font-semibold text-brand-navy"
+                    >
+                      <Eye size={14} /> Ver detalhes
+                    </button>
+                    <button
+                      type="button"
                       aria-label="Editar rota"
                       onClick={() =>
                         showInfo({
                           title: 'Edição de rota disponível em breve.',
-                          description: 'Essa melhoria já está no roadmap da versão 1.1.1.',
+                          description: 'Essa melhoria está planejada para as próximas entregas do produto.',
                         })
                       }
                       className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-brand-border px-3 text-xs font-semibold text-brand-text"
@@ -411,6 +460,14 @@ export const RoutesPage = () => {
         onCancel={() => setConfirmRoute(null)}
         onConfirm={() => void onDeleteRoute()}
         loading={deleting}
+      />
+
+      <RouteDetailsModal
+        route={selectedRoute}
+        open={Boolean(selectedRoute)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedRoute(null);
+        }}
       />
 
       <AppFooter />

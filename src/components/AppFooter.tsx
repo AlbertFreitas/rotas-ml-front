@@ -121,7 +121,7 @@ export const AppFooter = () => {
       </div>
 
       <div className="border-t border-white/15 bg-black/10 px-5 py-3 text-center text-xs text-white/75 sm:px-6 sm:text-sm">
-        © 2026 SobraRota • Desenvolvido por Albert Freitas • v1.1.1
+        © 2026 SobraRota • Desenvolvido por Albert Freitas • v1.1.2
       </div>
     </footer>
   );
