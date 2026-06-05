@@ -10,6 +10,8 @@ import type { RouteStatus } from '../types/api';
 import { dismissToast, showApiErrorToast, showInfo, showLoading, showSuccess, showWarning } from '../lib/toast';
 import { formatCurrency, formatNumber, isoDate } from '../utils/format';
 
+const MAX_ROUTE_NOTES = 500;
+
 const toNumber = (value: string | number): number =>
   Number(String(value ?? '').replace(',', '.')) || 0;
 
@@ -122,8 +124,24 @@ export const NewRoutePage = () => {
       return false;
     }
 
+    if (routeNotes.trim().length > MAX_ROUTE_NOTES) {
+      setFieldErrors(nextErrors);
+      showWarning(ROUTE_MESSAGES.notesTooLong);
+      return false;
+    }
+
     setFieldErrors(nextErrors);
     return true;
+  };
+
+  const handleNotesChange = (value: string) => {
+    if (value.length > MAX_ROUTE_NOTES) {
+      showWarning(ROUTE_MESSAGES.notesTooLong);
+      setRouteNotes(value.slice(0, MAX_ROUTE_NOTES));
+      return;
+    }
+
+    setRouteNotes(value);
   };
 
   const onCreateRoute = async () => {
@@ -242,8 +260,13 @@ export const NewRoutePage = () => {
                   className="w-full rounded-xl border border-brand-border bg-white p-3 text-sm text-brand-text outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
                   rows={4}
                   value={routeNotes}
-                  onChange={(e) => setRouteNotes(e.target.value)}
+                  onChange={(e) => handleNotesChange(e.target.value)}
                 />
+                <div className="mt-1 flex justify-end">
+                  <span className={`text-xs ${routeNotes.length >= MAX_ROUTE_NOTES ? 'text-amber-700' : 'text-brand-muted'}`}>
+                    {routeNotes.length}/{MAX_ROUTE_NOTES}
+                  </span>
+                </div>
               </Field>
             </div>
 

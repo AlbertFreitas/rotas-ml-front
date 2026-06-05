@@ -94,6 +94,14 @@ export const ROUTE_MESSAGES = {
     title: 'Valor da gasolina inválido.',
     description: 'O valor do litro precisa ser maior que zero.',
   },
+  notesTooLong: {
+    title: 'Observação muito longa.',
+    description: 'Use no máximo 500 caracteres.',
+  },
+  detailsError: {
+    title: 'Não foi possível carregar os detalhes.',
+    description: 'Tente novamente em alguns instantes.',
+  },
 } as const satisfies Record<string, FeedbackMessage>;
 
 export const VEHICLE_MESSAGES = {

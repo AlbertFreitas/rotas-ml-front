@@ -155,7 +155,7 @@ export const LoginPage = () => {
         </div>
 
         <footer className="mt-4 text-center text-xs text-brand-muted sm:text-sm">
-          SobraRota v1.1.1 • Desenvolvido por Albert Freitas •{' '}
+          SobraRota v1.1.2 • Desenvolvido por Albert Freitas •{' '}
           <a
             href="https://www.instagram.com/albert.dsf?igsh=c3h6Y2M0Z2JyMmRr&utm_source=qr"
             target="_blank"

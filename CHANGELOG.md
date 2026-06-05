@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.1.2
+
+### Adicionado
+- Modal de detalhes da rota.
+- Visualização completa das observações da rota.
+- Indicador visual para rotas com observações.
+- Melhorias de acessibilidade nos botões de ação.
+
+### Melhorado
+- Experiência da tela de Rotas.
+- Organização das informações financeiras por rota.
+- Visualização mobile dos detalhes da rota.
+
 ## v1.1.1
 
 ### Segurança

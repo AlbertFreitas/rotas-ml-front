@@ -85,6 +85,7 @@ const emptySummary: SummaryCards = {
 };
 
 const toNumber = (value: string | number): number => Number(value || 0);
+const MAX_ROUTE_NOTES = 500;
 
 export const DashboardPage = () => {
   const { user, isDemo, logout } = useAuth();
@@ -218,6 +219,11 @@ export const DashboardPage = () => {
   };
 
   const onCreateRoute = async () => {
+    if (routeNotes.trim().length > MAX_ROUTE_NOTES) {
+      setError('Observação muito longa. Use no máximo 500 caracteres.');
+      return;
+    }
+
     const payload: CreateRoutePayload = {
       routeName,
       routeDate,
@@ -257,6 +263,16 @@ export const DashboardPage = () => {
     } catch (err) {
       setError(getUserErrorMessage(err, 'Erro ao cadastrar rota. Tente novamente.'));
     }
+  };
+
+  const handleRouteNotesChange = (value: string) => {
+    if (value.length > MAX_ROUTE_NOTES) {
+      setError('Observação muito longa. Use no máximo 500 caracteres.');
+      setRouteNotes(value.slice(0, MAX_ROUTE_NOTES));
+      return;
+    }
+
+    setRouteNotes(value);
   };
 
   const onDeleteRoute = async (id: string) => {
@@ -523,8 +539,13 @@ export const DashboardPage = () => {
                   rows={3}
                   placeholder="Opcional"
                   value={routeNotes}
-                  onChange={(e) => setRouteNotes(e.target.value)}
+                  onChange={(e) => handleRouteNotesChange(e.target.value)}
                 />
+                <div className="mt-1 flex justify-end">
+                  <span className={`text-xs ${routeNotes.length >= MAX_ROUTE_NOTES ? 'text-amber-700' : 'text-brand-muted'}`}>
+                    {routeNotes.length}/{MAX_ROUTE_NOTES}
+                  </span>
+                </div>
               </Field>
             </div>
 
