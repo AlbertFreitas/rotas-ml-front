@@ -42,6 +42,7 @@ O SobraRota simula um sistema real de gestão financeira para entregadores, reso
 - React Router
 - Axios
 - Firebase Web SDK
+- react-icons
 - jsPDF / jsPDF-Autotable
 - xlsx
 
