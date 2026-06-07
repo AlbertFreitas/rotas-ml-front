@@ -339,7 +339,7 @@ export const RoutesPage = () => {
                           <button
                             type="button"
                             aria-label="Ver detalhes da rota"
-                            title="Ver detalhes"
+                            title="Ver detalhes da rota"
                             onClick={() => openRouteDetails(route)}
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-navy/20 text-brand-navy transition hover:bg-brand-page"
                           >
@@ -418,6 +418,7 @@ export const RoutesPage = () => {
                     <button
                       type="button"
                       aria-label="Ver detalhes da rota"
+                      title="Ver detalhes da rota"
                       onClick={() => openRouteDetails(route)}
                       className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-brand-navy/20 px-3 text-xs font-semibold text-brand-navy"
                     >

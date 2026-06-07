@@ -259,6 +259,7 @@ export const NewRoutePage = () => {
                 <textarea
                   className="w-full rounded-xl border border-brand-border bg-white p-3 text-sm text-brand-text outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
                   rows={4}
+                  maxLength={MAX_ROUTE_NOTES}
                   value={routeNotes}
                   onChange={(e) => handleNotesChange(e.target.value)}
                 />
