@@ -1,4 +1,5 @@
-import { ExternalLink, Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
+import { FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa6';
 import { Link } from 'react-router-dom';
 import { BrandMark } from './BrandLogo';
 
@@ -64,7 +65,7 @@ export const AppFooter = () => {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-10 items-center gap-2 rounded-md transition hover:text-brand-yellow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/70"
               >
-                <ExternalLink size={16} /> @albert.dsf
+                <FaInstagram size={15} /> @albert.dsf
               </a>
             </li>
           </ul>
@@ -82,7 +83,7 @@ export const AppFooter = () => {
                 aria-label="GitHub Albert Freitas"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white/90 transition hover:border-brand-yellow hover:text-brand-yellow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/70"
               >
-                <span className="text-xs font-bold">GH</span>
+                <FaGithub size={16} />
               </a>
             </li>
             <li>
@@ -93,7 +94,7 @@ export const AppFooter = () => {
                 aria-label="LinkedIn Albert Freitas"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white/90 transition hover:border-brand-yellow hover:text-brand-yellow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/70"
               >
-                <span className="text-xs font-bold">IN</span>
+                <FaLinkedinIn size={16} />
               </a>
             </li>
             <li>
@@ -104,7 +105,7 @@ export const AppFooter = () => {
                 aria-label="Instagram Albert Freitas"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white/90 transition hover:border-brand-yellow hover:text-brand-yellow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/70"
               >
-                <span className="text-xs font-bold">IG</span>
+                <FaInstagram size={16} />
               </a>
             </li>
             <li>

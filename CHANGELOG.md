@@ -9,11 +9,13 @@
 - Melhorias de acessibilidade nos botões de ação.
 - Tela de carregamento para verificação de sessão.
 - Modal de edição de rota com pré-visualização dos cálculos.
+- Biblioteca `react-icons` para ícones de redes sociais no rodapé.
 
 ### Melhorado
 - Experiência da tela de Rotas.
 - Organização das informações financeiras por rota.
 - Visualização mobile dos detalhes da rota.
+- Ícones reais das redes sociais no rodapé principal e no rodapé do login.
 
 ### Corrigido
 - Corrigido funcionamento da edição de rotas.
