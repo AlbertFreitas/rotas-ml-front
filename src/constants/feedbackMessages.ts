@@ -63,6 +63,10 @@ export const ROUTE_MESSAGES = {
     title: 'Não foi possível atualizar a rota.',
     description: 'Tente novamente ou verifique os dados informados.',
   },
+  routeNotFound: {
+    title: 'Rota não encontrada.',
+    description: 'Atualize a página e tente novamente.',
+  },
   deleteLoading: {
     title: 'Excluindo...',
   },

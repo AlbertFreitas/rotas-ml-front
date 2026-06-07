@@ -7,6 +7,7 @@ import { pageCardClass } from '../components/AppShell';
 import { AppFooter } from '../components/AppFooter';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RouteDetailsModal } from '../components/routes/RouteDetailsModal';
+import { RouteEditModal } from '../components/routes/RouteEditModal';
 import { EmptyPanel, SectionTitle, SkeletonBlock } from '../components/ui';
 import { showApiErrorToast, showInfo, showLoading, showSuccess, showWarning, dismissToast } from '../lib/toast';
 import type { RouteRecord } from '../types/api';
@@ -42,6 +43,7 @@ export const RoutesPage = () => {
   const [error, setError] = useState('');
   const [confirmRoute, setConfirmRoute] = useState<ConfirmRoute>(null);
   const [selectedRoute, setSelectedRoute] = useState<RouteRecord | null>(null);
+  const [editingRoute, setEditingRoute] = useState<RouteRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const fetchRoutes = useCallback(async (nextFilters: RouteFilters, options?: { silent?: boolean }) => {
@@ -115,6 +117,10 @@ export const RoutesPage = () => {
     }
 
     setSelectedRoute(route);
+  };
+
+  const openRouteEditor = (route: RouteRecord) => {
+    setEditingRoute(route);
   };
 
   const onDeleteRoute = async () => {
@@ -348,12 +354,8 @@ export const RoutesPage = () => {
                           <button
                             type="button"
                             aria-label="Editar rota"
-                            onClick={() =>
-                              showInfo({
-                                title: 'Edição de rota disponível em breve.',
-                                description: 'Essa melhoria está planejada para as próximas entregas do produto.',
-                              })
-                            }
+                            title="Editar rota"
+                            onClick={() => openRouteEditor(route)}
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-border text-brand-muted"
                           >
                             <Pencil size={15} />
@@ -427,12 +429,8 @@ export const RoutesPage = () => {
                     <button
                       type="button"
                       aria-label="Editar rota"
-                      onClick={() =>
-                        showInfo({
-                          title: 'Edição de rota disponível em breve.',
-                          description: 'Essa melhoria está planejada para as próximas entregas do produto.',
-                        })
-                      }
+                      title="Editar rota"
+                      onClick={() => openRouteEditor(route)}
                       className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-brand-border px-3 text-xs font-semibold text-brand-text"
                     >
                       <Pencil size={14} /> Editar
@@ -468,6 +466,28 @@ export const RoutesPage = () => {
         open={Boolean(selectedRoute)}
         onOpenChange={(open) => {
           if (!open) setSelectedRoute(null);
+        }}
+        onEdit={
+          selectedRoute
+            ? () => {
+                setEditingRoute(selectedRoute);
+                setSelectedRoute(null);
+              }
+            : undefined
+        }
+      />
+
+      <RouteEditModal
+        route={editingRoute}
+        open={Boolean(editingRoute)}
+        onOpenChange={(open) => {
+          if (!open) setEditingRoute(null);
+        }}
+        onUpdated={async (updatedRoute) => {
+          setRoutes((currentRoutes) => currentRoutes.map((route) => (route.id === updatedRoute.id ? updatedRoute : route)));
+          setSelectedRoute((currentRoute) => (currentRoute?.id === updatedRoute.id ? updatedRoute : currentRoute));
+          setEditingRoute(null);
+          await fetchRoutes(filters, { silent: true });
         }}
       />
 
