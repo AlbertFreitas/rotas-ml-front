@@ -16,6 +16,7 @@ O SobraRota ajuda entregadores a registrar rotas, calcular gasto com combustíve
 - Modo demonstração
 - Dashboard financeiro responsivo
 - Cadastro de rotas
+- Edição de rotas com recálculo financeiro
 - Gestão de veículo padrão
 - Histórico e filtros de rotas
 - Relatórios com exportação CSV, PDF e Excel
@@ -101,6 +102,8 @@ Arquivos relacionados:
 - Frontend: Vercel
 - Backend: Render
 - Banco: Neon
+
+Como o frontend é uma SPA, o deploy na Vercel usa rewrites para redirecionar rotas internas para o `index.html`, evitando erro 404 ao recarregar URLs como `/nova-rota` e `/rotas`.
 
 ## Autor
 Albert Freitas  

@@ -26,6 +26,9 @@
 - Adicionado timeout no client HTTP (`axios`).
 - Adicionado interceptador para 401 com evento central de sessão expirada.
 - Atualizado `AuthContext` para limpar sessão automaticamente após 401.
+- Adicionada tela de carregamento para validação de sessão em rotas protegidas.
+- Reforçado redirecionamento seguro para `/login` quando a sessão expira.
+- Adicionado `vercel.json` com rewrite SPA para evitar 404 em rotas internas após reload.
 - Padronizado tratamento de erro amigável com `getUserErrorMessage`.
 - Adicionada sanitização de células para mitigar CSV Injection nas exportações.
 - Removida exibição de erros técnicos na maioria dos fluxos de UI.
@@ -39,6 +42,9 @@
 
 3. Sessão expirada sem fluxo centralizado.
 - Correção: interceptador de 401 + limpeza global de sessão.
+
+4. Reload de rotas privadas quebrando o fluxo autenticado na hospedagem SPA.
+- Correção: `ProtectedRoute` com loading de sessão + rewrite SPA na Vercel.
 
 ## Pontos de atenção futuros
 - Considerar migração para cookies HttpOnly (exige ajuste arquitetural backend/frontend).

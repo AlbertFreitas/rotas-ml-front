@@ -66,8 +66,20 @@ export interface CreateRoutePayload {
   notes?: string;
 }
 
+export type UpdateRoutePayload = CreateRoutePayload;
+
 export const createRoute = async (payload: CreateRoutePayload): Promise<RouteRecord> => {
   const { data } = await http.post<RouteRecord>('/routes', payload);
+  return data;
+};
+
+export const getRouteById = async (id: string): Promise<RouteRecord> => {
+  const { data } = await http.get<RouteRecord>(`/routes/${id}`);
+  return data;
+};
+
+export const updateRoute = async (id: string, payload: UpdateRoutePayload): Promise<RouteRecord> => {
+  const { data } = await http.put<RouteRecord>(`/routes/${id}`, payload);
   return data;
 };
 

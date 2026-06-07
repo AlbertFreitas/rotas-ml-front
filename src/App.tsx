@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { AuthLoadingScreen } from './components/auth/AuthLoadingScreen';
 import { useAuth } from './context/AuthContext';
 import { DashboardHomePage } from './pages/DashboardHomePage';
 import { LegacyRedirectPage } from './pages/LegacyRedirectPage';
@@ -11,11 +12,14 @@ import { RoutesPage } from './pages/RoutesPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 function App() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route
+        path="/login"
+        element={loading ? <AuthLoadingScreen /> : user ? <Navigate to="/" replace /> : <LoginPage />}
+      />
       <Route
         path="/"
         element={
@@ -31,7 +35,7 @@ function App() {
         <Route path="relatorios" element={<ReportsPage />} />
         <Route path="configuracoes" element={<SettingsPage />} />
       </Route>
-      <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
+      <Route path="*" element={loading ? <AuthLoadingScreen /> : <Navigate to={user ? '/' : '/login'} replace />} />
     </Routes>
   );
 }

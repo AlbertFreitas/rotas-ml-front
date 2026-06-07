@@ -20,6 +20,7 @@ http.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error?.response?.status === 401) {
+      // Em caso de 401, limpamos a sessão local e enviamos o usuário para o login.
       window.dispatchEvent(new CustomEvent('sobrarota:session-expired'));
     }
 

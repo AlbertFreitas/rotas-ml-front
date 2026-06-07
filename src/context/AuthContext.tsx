@@ -8,7 +8,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import axios from 'axios';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getMe, loginDemo, loginWithFirebaseToken } from '../api/authApi';
 import { AUTH_MESSAGES } from '../constants/feedbackMessages';
 import { firebaseAuth, hasFirebaseConfig } from '../lib/firebase';
@@ -32,6 +34,8 @@ const DEMO_KEY = 'sobrarota_demo';
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -47,6 +51,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem(DEMO_KEY, demoMode ? '1' : '0');
     setAuthToken(nextToken);
   }, []);
+
+  const clearSession = useCallback(() => {
+    setUser(null);
+    setToken(null);
+    setIsDemo(false);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(DEMO_KEY);
+    setAuthToken(null);
+  }, []);
+
+  const expireSession = useCallback(
+    (options?: { showToast?: boolean }) => {
+      const hasStoredSession = Boolean(token || localStorage.getItem(TOKEN_KEY));
+
+      if (options?.showToast !== false && hasStoredSession && !sessionExpiredToastShown.current) {
+        showWarning(AUTH_MESSAGES.sessionExpired);
+        sessionExpiredToastShown.current = true;
+      }
+
+      clearSession();
+
+      if (location.pathname !== '/login') {
+        navigate('/login', {
+          replace: true,
+          state: { from: location.pathname + location.search },
+        });
+      }
+    },
+    [clearSession, location.pathname, location.search, navigate, token]
+  );
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      expireSession();
+    };
+
+    window.addEventListener('sobrarota:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('sobrarota:session-expired', handleSessionExpired);
+  }, [expireSession]);
 
   useEffect(() => {
     const bootstrap = async () => {
@@ -64,45 +107,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setToken(storedToken);
         setUser(me);
         setIsDemo(storedDemo);
-      } catch {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(DEMO_KEY);
-        setAuthToken(null);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          expireSession();
+        } else {
+          clearSession();
+        }
       } finally {
         setLoading(false);
       }
     };
 
     void bootstrap();
-  }, []);
-
-  const clearSession = useCallback(() => {
-    setUser(null);
-    setToken(null);
-    setIsDemo(false);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(DEMO_KEY);
-    setAuthToken(null);
-  }, []);
-
-  useEffect(() => {
-    const handleSessionExpired = () => {
-      if (!token) {
-        clearSession();
-        return;
-      }
-
-      if (!sessionExpiredToastShown.current) {
-        showWarning(AUTH_MESSAGES.sessionExpired);
-        sessionExpiredToastShown.current = true;
-      }
-
-      clearSession();
-    };
-
-    window.addEventListener('sobrarota:session-expired', handleSessionExpired);
-    return () => window.removeEventListener('sobrarota:session-expired', handleSessionExpired);
-  }, [clearSession, token]);
+  }, [clearSession, expireSession]);
 
   const loginWithGoogle = useCallback(async () => {
     if (!firebaseAuth || !hasFirebaseConfig) {

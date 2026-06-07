@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { BarChart3, Gauge, LineChart } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark, BrandWordmark } from '../components/BrandLogo';
 import { AUTH_MESSAGES } from '../constants/feedbackMessages';
 import { useAuth } from '../context/AuthContext';
@@ -9,7 +9,9 @@ import { getUserErrorMessage } from '../utils/apiError';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { loginWithGoogle, loginInDemoMode } = useAuth();
+  const redirectTo = typeof location.state?.from === 'string' ? location.state.from : '/';
 
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
@@ -24,7 +26,7 @@ export const LoginPage = () => {
       await loginWithGoogle();
       dismissToast(loadingToastId);
       showSuccess(AUTH_MESSAGES.googleSuccess);
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       dismissToast(loadingToastId);
       setError(getUserErrorMessage(err, AUTH_MESSAGES.googleError.title));
@@ -43,7 +45,7 @@ export const LoginPage = () => {
       await loginInDemoMode();
       dismissToast(loadingToastId);
       showSuccess(AUTH_MESSAGES.demoSuccess);
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       dismissToast(loadingToastId);
       setError(getUserErrorMessage(err, 'Não foi possível entrar no modo demonstração.'));

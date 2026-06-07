@@ -9,6 +9,7 @@ import {
   formatKm,
   formatLiters,
   formatNumber,
+  formatShortDate,
 } from '../../utils/format';
 
 type RouteDetailsModalProps = {
@@ -49,24 +50,28 @@ export const RouteDetailsModal = ({ route, open, onOpenChange, onEdit }: RouteDe
   const netAmount = Number(route.net_amount);
 
   return (
-    <div className="fixed inset-0 z-[80] bg-brand-text/55 backdrop-blur-[2px]" role="presentation">
+    <div
+      className="fixed inset-0 z-[80] bg-brand-text/55 backdrop-blur-[2px]"
+      role="presentation"
+      onClick={() => onOpenChange(false)}
+    >
       <div className="flex min-h-full items-end justify-center p-0 md:items-center md:p-4">
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="route-details-title"
           aria-describedby="route-details-subtitle"
+          onClick={(event) => event.stopPropagation()}
           className="max-h-[92vh] w-full overflow-hidden rounded-t-[28px] border border-brand-border bg-white shadow-soft md:max-w-4xl md:rounded-[28px]"
         >
           <div className="sticky top-0 z-10 border-b border-brand-border bg-white/95 px-5 py-4 backdrop-blur">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.05em] text-brand-muted">Detalhes da rota</p>
-                <h2 id="route-details-title" className="mt-1 text-2xl font-bold text-brand-text">
-                  {route.route_name}
+                <h2 id="route-details-title" className="text-2xl font-bold text-brand-text">
+                  Detalhes da rota
                 </h2>
                 <p id="route-details-subtitle" className="mt-1 text-sm text-brand-muted">
-                  {formatDateBR(route.route_date)} • {isCanceled ? 'Rota cancelada' : 'Rota concluída'}
+                  {route.route_name} • {formatShortDate(route.route_date)}
                 </p>
               </div>
 

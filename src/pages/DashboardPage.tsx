@@ -537,6 +537,7 @@ export const DashboardPage = () => {
                 <textarea
                   className="w-full rounded-2xl border border-brand-border bg-white p-4 text-[17px] text-brand-text outline-none focus:border-brand-navy"
                   rows={3}
+                  maxLength={MAX_ROUTE_NOTES}
                   placeholder="Opcional"
                   value={routeNotes}
                   onChange={(e) => handleRouteNotesChange(e.target.value)}
